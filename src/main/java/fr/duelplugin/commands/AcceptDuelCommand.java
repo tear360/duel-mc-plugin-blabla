@@ -64,6 +64,7 @@ public class AcceptDuelCommand implements CommandExecutor, TabCompleter {
 
         if (plugin.getDuelManager().acceptRequest(player)) {
             senderPlayer.sendMessage(lang().msg(senderPlayer, "duel_accept_success", "%player%", player.getName()));
+            player.sendMessage(lang().msg(player, "duel_accepted_self", "%player%", senderPlayer.getName()));
         } else {
             player.sendMessage(lang().msg(player, "duel_accept_fail"));
         }

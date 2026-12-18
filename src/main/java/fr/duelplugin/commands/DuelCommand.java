@@ -41,11 +41,19 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args[0].equalsIgnoreCase("leave")) {
-            if (plugin.getQueueManager().isInAnyQueue(player)) {
+            if (plugin.getDuelManager().isInDuel(player)) {
+                Player opponent = Bukkit.getPlayer(plugin.getDuelManager().getDuel(player.getUniqueId())
+                        .getOpponent(player.getUniqueId()));
+                plugin.getDuelManager().forfeit(player.getUniqueId());
+                player.sendMessage(plugin.getLanguageManager().msg(player, "duel_leave_success"));
+                if (opponent != null) {
+                    opponent.sendMessage(plugin.getLanguageManager().msg(opponent, "duel_leave_opponent_won", "%player%", player.getName()));
+                }
+            } else if (plugin.getQueueManager().isInAnyQueue(player)) {
                 plugin.getQueueManager().leaveQueue(player);
                 player.sendMessage(plugin.getLanguageManager().msg(player, "duel_queue_left"));
             } else {
-                player.sendMessage(plugin.getLanguageManager().msg(player, "duel_queue_not_in"));
+                player.sendMessage(plugin.getLanguageManager().msg(player, "leave_not_in_duel"));
             }
             return true;
         }

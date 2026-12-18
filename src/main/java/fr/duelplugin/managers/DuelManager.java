@@ -501,6 +501,8 @@ public class DuelManager {
 
         Player w = Bukkit.getPlayer(winner);
         Player l = Bukkit.getPlayer(loser);
+        String wName = w != null ? w.getName() : offlineName(winner);
+        String lName = l != null ? l.getName() : offlineName(loser);
 
         boolean isBot = duel.isBotDuel();
 
@@ -519,11 +521,7 @@ public class DuelManager {
             boolean loserDiscord = plugin.getSettingsManager().discordNotificationsEnabled(loser);
             if (winnerDiscord && loserDiscord) {
                 long duration = System.currentTimeMillis() - duel.getStartTime();
-                String wName = w != null ? w.getName() : Bukkit.getOfflinePlayer(winner).getName();
-                String lName = l != null ? l.getName() : Bukkit.getOfflinePlayer(loser).getName();
-                if (wName != null && lName != null) {
-                    plugin.getDiscordBotManager().sendDuelResult(wName, lName, duel.getMode().getDisplayName(), duration);
-                }
+                plugin.getDiscordBotManager().sendDuelResult(wName, lName, duel.getMode().getDisplayName(), duration);
             }
         }
 
@@ -532,7 +530,7 @@ public class DuelManager {
             w.setGameMode(GameMode.SURVIVAL);
             w.showTitle(net.kyori.adventure.title.Title.title(
                     Component.text(plugin.getLanguageManager().msgRaw(w, "title_victory"), NamedTextColor.GREEN, TextDecoration.BOLD),
-                    Component.text(plugin.getLanguageManager().msgRaw(w, isBot ? "bot_duel_winner" : "duel_winner_against", "%player%", (l != null ? l.getName() : "Bot")), NamedTextColor.GRAY),
+                    Component.text(plugin.getLanguageManager().msgRaw(w, isBot ? "bot_duel_winner" : "duel_winner_against", "%player%", lName), NamedTextColor.GRAY),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofSeconds(3), java.time.Duration.ofSeconds(1))
             ));
             w.sendMessage("");
@@ -543,7 +541,7 @@ public class DuelManager {
             } else if (isBot) {
                 w.sendMessage(plugin.getLanguageManager().msg(w, "bot_duel_winner"));
             } else {
-                w.sendMessage(plugin.getLanguageManager().msg(w, "duel_winner_against", "%player%", (l != null ? l.getName() : "Unknown")));
+                w.sendMessage(plugin.getLanguageManager().msg(w, "duel_winner_against", "%player%", lName));
             }
             w.sendMessage("§5§l═══════════════════════════");
             w.sendMessage("");
@@ -561,7 +559,7 @@ public class DuelManager {
             l.setGameMode(GameMode.SURVIVAL);
             l.showTitle(net.kyori.adventure.title.Title.title(
                     Component.text(plugin.getLanguageManager().msgRaw(l, "title_defeat"), NamedTextColor.RED, TextDecoration.BOLD),
-                    Component.text(plugin.getLanguageManager().msgRaw(l, isBot ? "bot_duel_defeat" : "duel_eliminated_against", "%player%", (w != null ? w.getName() : "Unknown")), NamedTextColor.GRAY),
+                    Component.text(plugin.getLanguageManager().msgRaw(l, isBot ? "bot_duel_defeat" : "duel_eliminated_against", "%player%", wName), NamedTextColor.GRAY),
                     net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofSeconds(3), java.time.Duration.ofSeconds(1))
             ));
             l.sendMessage("");
@@ -572,7 +570,7 @@ public class DuelManager {
             } else if (isBot) {
                 l.sendMessage(plugin.getLanguageManager().msg(l, "bot_duel_defeat"));
             } else {
-                l.sendMessage(plugin.getLanguageManager().msg(l, "duel_eliminated_against", "%player%", (w != null ? w.getName() : "Unknown")));
+                l.sendMessage(plugin.getLanguageManager().msg(l, "duel_eliminated_against", "%player%", wName));
             }
             l.sendMessage("§5§l═══════════════════════════");
             l.sendMessage("");
@@ -612,14 +610,32 @@ public class DuelManager {
         }
     }
 
+    private String offlineName(UUID uuid) {
+        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        return name != null ? name : "?";
+    }
+
     public void handleDisconnect(Player player) {
         UUID uuid = player.getUniqueId();
         if (isInDuel(uuid)) {
-            ActiveDuel duel = activeDuels.get(uuid);
-            UUID opponent = duel.getOpponent(uuid);
-            endDuel(uuid, opponent, uuid);
+            forfeit(uuid);
         }
         restoreInventory(player);
+    }
+
+    /**
+     * Forfeits the whole match for the given player (used by /leave, /duel leave
+     * and disconnects). Unlike {@link #endDuel}, round-based modes do not start a
+     * new round: the opponent wins the match immediately.
+     */
+    public void forfeit(UUID uuid) {
+        ActiveDuel duel = activeDuels.get(uuid);
+        if (duel == null) return;
+        if (duel.isFFA()) {
+            endDuel(uuid, duel.getOpponent(uuid), uuid);
+            return;
+        }
+        endDuelFinal(duel, duel.getOpponent(uuid), uuid);
     }
 
     public boolean isInDuel(Player player) {

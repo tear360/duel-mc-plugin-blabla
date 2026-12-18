@@ -37,7 +37,7 @@ public class ScoreboardManager {
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_use_queue"));
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_use_duel"));
         addLine(obj, line--, "   ");
-        addLine(obj, line--, "&7" + date);
+        addLine(obj, line--, "§7" + date);
         addLine(obj, line--, "    ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_ip"));
 
