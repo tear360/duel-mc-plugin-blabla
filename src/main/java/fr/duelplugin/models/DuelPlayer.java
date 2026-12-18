@@ -2,6 +2,7 @@ package fr.duelplugin.models;
 
 import org.bukkit.entity.Player;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -53,6 +54,24 @@ public class DuelPlayer {
     public int getTotalKills() { return totalKills; }
     public int getTotalDeaths() { return totalDeaths; }
 
+    public Map<String, Integer> getKillsByMode() {
+        return Collections.unmodifiableMap(kills);
+    }
+
+    public Map<String, Integer> getDeathsByMode() {
+        return Collections.unmodifiableMap(deaths);
+    }
+
+    public void setTotals(int kills, int deaths) {
+        this.totalKills = Math.max(0, kills);
+        this.totalDeaths = Math.max(0, deaths);
+    }
+
+    public void setStreaks(int current, int best) {
+        this.bestWinStreak = Math.max(0, best);
+        this.winStreak = Math.min(Math.max(0, current), this.bestWinStreak);
+    }
+
     public double getKDR() {
         return totalDeaths == 0 ? totalKills : (double) totalKills / totalDeaths;
     }
@@ -74,13 +93,5 @@ public class DuelPlayer {
 
     public void resetWinStreak() {
         winStreak = 0;
-    }
-
-    public int getWins() {
-        return kills.values().stream().mapToInt(Integer::intValue).sum();
-    }
-
-    public int getLosses() {
-        return deaths.values().stream().mapToInt(Integer::intValue).sum();
     }
 }
