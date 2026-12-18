@@ -137,7 +137,7 @@ public class FriendsCommand implements CommandExecutor, TabCompleter {
 
         Player sender = Bukkit.getPlayer(senderUuid);
         if (sender != null && sender.isOnline()) {
-            sender.sendMessage(lang().msg(sender, "friend_deny_by_target", "%player%", player.getName()));
+            sender.sendMessage(lang().msg(sender, "friend_deny_success", "%player%", player.getName()));
         }
         player.sendMessage(lang().msg(player, "friend_deny_refused"));
     }

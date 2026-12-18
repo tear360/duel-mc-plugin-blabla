@@ -39,7 +39,7 @@ public class SettingsCommand implements CommandExecutor, TabCompleter, Listener 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cPlayers only.");
+            sender.sendMessage(plugin.getLanguageManager().msgRaw(null, "command_only_players"));
             return true;
         }
 

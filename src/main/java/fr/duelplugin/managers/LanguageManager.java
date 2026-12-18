@@ -18,7 +18,7 @@ public class LanguageManager {
 
     private final DuelPlugin plugin;
     private final Map<Language, Map<String, String>> translations = new HashMap<>();
-    private final Language defaultLanguage;
+    private Language defaultLanguage;
 
     public LanguageManager(DuelPlugin plugin) {
         this.plugin = plugin;
@@ -34,6 +34,7 @@ public class LanguageManager {
     }
 
     public void reload() {
+        this.defaultLanguage = Language.fromString(plugin.getConfig().getString("messages.default-language", "EN"));
         loadTranslations();
     }
 
