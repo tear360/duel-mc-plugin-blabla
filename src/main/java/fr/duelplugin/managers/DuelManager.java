@@ -120,6 +120,41 @@ public class DuelManager {
         return true;
     }
 
+    /**
+     * Aborts a duel whose start failed (teleport refused or player offline):
+     * restores inventories, unfreezes everyone, clears the duel state and
+     * returns the players to the lobby so they are not left stuck in a duel.
+     */
+    private void abortDuelStart(ActiveDuel duel) {
+        activeDuels.remove(duel.getPlayer1());
+        activeDuels.remove(duel.getPlayer2());
+        frozenPlayers.remove(duel.getPlayer1());
+        frozenPlayers.remove(duel.getPlayer2());
+        countdownActive.remove(duel.getPlayer1());
+        countdownActive.remove(duel.getPlayer2());
+
+        for (UUID uuid : new UUID[]{duel.getPlayer1(), duel.getPlayer2()}) {
+            Player p = Bukkit.getPlayer(uuid);
+            if (p == null || !p.isOnline()) continue;
+            restoreInventory(p);
+            p.setGameMode(GameMode.SURVIVAL);
+            p.sendMessage(plugin.getLanguageManager().msg(p, "duel_start_failed"));
+            plugin.getScoreboardManager().removeScoreboard(p);
+            if (plugin.getLobbyManager().isLobbySet()) {
+                plugin.getLobbyManager().teleportToLobby(p);
+                PlayerListener.giveLobbyItems(p);
+                plugin.getScoreboardManager().createLobbyScoreboard(p, null, null);
+            }
+        }
+
+        if (duel.isBotDuel()) {
+            plugin.getDuelBotManager().cleanup(duel.getPlayer1());
+        }
+        if (duel.getArena() != null) {
+            duel.getArena().restoreFromSnapshot();
+        }
+    }
+
     public void startDuel(Player player1, Player player2, DuelGameMode mode, Arena arena) {
         if (arena != null && arena.canInteractBlocks() && !arena.isSnapshotSizeAllowed()) {
             String msg = "§cThis arena is too large to snapshot. Ask an admin to reduce its bounds.";
@@ -162,7 +197,11 @@ public class DuelManager {
         frozenPlayers.add(player2.getUniqueId());
 
         player1.teleportAsync(finalLoc1, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(success -> {
-            if (!success || !player1.isOnline()) return;
+            if (!success || !player1.isOnline()) {
+                abortDuelStart(duel);
+                return;
+            }
+            if (!activeDuels.containsKey(player1.getUniqueId())) return;
             applyKit(player1, mode);
             player1.setHealth(20.0);
             player1.setFoodLevel(20);
@@ -175,7 +214,11 @@ public class DuelManager {
         });
 
         player2.teleportAsync(finalLoc2, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(success -> {
-            if (!success || !player2.isOnline()) return;
+            if (!success || !player2.isOnline()) {
+                abortDuelStart(duel);
+                return;
+            }
+            if (!activeDuels.containsKey(player2.getUniqueId())) return;
             applyKit(player2, mode);
             player2.setHealth(20.0);
             player2.setFoodLevel(20);
@@ -227,7 +270,11 @@ public class DuelManager {
         String botName = plugin.getLanguageManager().msgRaw(player1, "bot_name");
 
         player1.teleportAsync(finalLoc1, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(success -> {
-            if (!success || !player1.isOnline()) return;
+            if (!success || !player1.isOnline()) {
+                abortDuelStart(duel);
+                return;
+            }
+            if (!activeDuels.containsKey(player1.getUniqueId())) return;
             applyKit(player1, mode);
             player1.setHealth(20.0);
             player1.setFoodLevel(20);
@@ -257,11 +304,14 @@ public class DuelManager {
                     player1.sendActionBar(Component.text(msg));
                     count--;
                 } else {
+                    boolean stillInDuel = activeDuels.containsKey(player1.getUniqueId());
                     frozenPlayers.remove(player1.getUniqueId());
                     countdownActive.remove(player1.getUniqueId());
 
-                    player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
-                    player1.sendMessage(plugin.getLanguageManager().msg(player1, "bot_duel_started", "%bot%", plugin.getLanguageManager().msgRaw(player1, "bot_name"), "%mode%", mode.getDisplayName()));
+                    if (stillInDuel) {
+                        player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
+                        player1.sendMessage(plugin.getLanguageManager().msg(player1, "bot_duel_started", "%bot%", plugin.getLanguageManager().msgRaw(player1, "bot_name"), "%mode%", mode.getDisplayName()));
+                    }
 
                     cancel();
                 }
@@ -284,16 +334,20 @@ public class DuelManager {
                     player2.sendActionBar(Component.text(msg));
                     count--;
                 } else {
+                    boolean stillInDuel = activeDuels.containsKey(player1.getUniqueId())
+                            && activeDuels.containsKey(player2.getUniqueId());
                     frozenPlayers.remove(player1.getUniqueId());
                     frozenPlayers.remove(player2.getUniqueId());
                     countdownActive.remove(player1.getUniqueId());
                     countdownActive.remove(player2.getUniqueId());
 
-                    player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
-                    player2.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player2, "duel_go")));
+                    if (stillInDuel) {
+                        player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
+                        player2.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player2, "duel_go")));
 
-                    player1.sendMessage(plugin.getLanguageManager().msg(player1, "duel_started", "%player%", player2.getName(), "%mode%", mode.getDisplayName()));
-                    player2.sendMessage(plugin.getLanguageManager().msg(player2, "duel_started", "%player%", player1.getName(), "%mode%", mode.getDisplayName()));
+                        player1.sendMessage(plugin.getLanguageManager().msg(player1, "duel_started", "%player%", player2.getName(), "%mode%", mode.getDisplayName()));
+                        player2.sendMessage(plugin.getLanguageManager().msg(player2, "duel_started", "%player%", player1.getName(), "%mode%", mode.getDisplayName()));
+                    }
 
                     cancel();
                 }

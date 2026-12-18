@@ -54,7 +54,7 @@ public class ReportManager {
         }
     }
 
-    public int createReport(String reporter, String reported, String reason) {
+    public synchronized int createReport(String reporter, String reported, String reason) {
         int id = nextId++;
         Report report = new Report(id, reporter, reported, reason, System.currentTimeMillis(), "open");
         reports.put(id, report);
@@ -63,7 +63,7 @@ public class ReportManager {
         return id;
     }
 
-    public void closeReport(int id) {
+    public synchronized void closeReport(int id) {
         Report report = reports.get(id);
         if (report != null) {
             report.setStatus("closed");
@@ -71,7 +71,7 @@ public class ReportManager {
         }
     }
 
-    public void deleteReport(int id) {
+    public synchronized void deleteReport(int id) {
         reports.remove(id);
         saveReports();
     }
@@ -138,7 +138,7 @@ public class ReportManager {
         }
     }
 
-    public void reload() {
+    public synchronized void reload() {
         reportConfig = YamlConfiguration.loadConfiguration(reportFile);
         loadReports();
     }
