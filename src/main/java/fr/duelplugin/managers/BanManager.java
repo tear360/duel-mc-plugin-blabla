@@ -144,19 +144,39 @@ public class BanManager {
             if (Character.isDigit(c)) {
                 num.append(c);
             } else if (num.length() > 0) {
-                long val = Long.parseLong(num.toString());
-                switch (c) {
-                    case 's' -> total += val * 1000L;
-                    case 'm' -> total += val * 60_000L;
-                    case 'h' -> total += val * 3_600_000L;
-                    case 'j', 'd' -> total += val * 86_400_000L;
-                    case 'w' -> total += val * 604_800_000L;
-                    default -> total += val * 60_000L;
+                long val;
+                try {
+                    val = Long.parseLong(num.toString());
+                } catch (NumberFormatException e) {
+                    // Number too large to represent: treat as an invalid duration
+                    return -1;
                 }
+                long factor = switch (c) {
+                    case 's' -> 1_000L;
+                    case 'm' -> 60_000L;
+                    case 'h' -> 3_600_000L;
+                    case 'j', 'd' -> 86_400_000L;
+                    case 'w' -> 604_800_000L;
+                    default -> 60_000L;
+                };
+                if (val > (Long.MAX_VALUE - total) / factor) {
+                    // Would overflow: treat as an invalid duration instead of a random one
+                    return -1;
+                }
+                total += val * factor;
                 num = new StringBuilder();
             }
         }
-        if (num.length() > 0) total += Long.parseLong(num.toString()) * 60_000L;
+        if (num.length() > 0) {
+            long val;
+            try {
+                val = Long.parseLong(num.toString());
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+            if (val > (Long.MAX_VALUE - total) / 60_000L) return -1;
+            total += val * 60_000L;
+        }
         return total > 0 ? total : -1;
     }
 

@@ -145,7 +145,9 @@ public class GameListener implements Listener {
                 }
 
                 if (participants.size() <= 1) {
-                    UUID winnerId = participants.iterator().next();
+                    // The set can be empty (e.g. everyone else already eliminated):
+                    // fall back to the attacker so the duel always terminates.
+                    UUID winnerId = participants.isEmpty() ? attacker.getUniqueId() : participants.iterator().next();
                     Player winner = Bukkit.getPlayer(winnerId);
                     if (winner != null) {
                         winner.sendMessage(plugin.getLanguageManager().msg(winner, "duel_winner_ffa"));
