@@ -37,9 +37,14 @@ public class ChatFilterManager {
     private void buildPatterns() {
         patterns.clear();
         for (String word : bannedWords) {
-            String escaped = Pattern.quote(word);
-            String regex = "(?i)" + escaped.replaceAll(" ", "[\\s._\\-*,!?]*");
-            patterns.add(Pattern.compile(regex));
+            if (word == null || word.isBlank()) continue;
+            String[] parts = word.trim().split("\\s+");
+            StringBuilder regex = new StringBuilder("(?i)");
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) regex.append("[\\s._\\-*,!?]*");
+                regex.append(Pattern.quote(parts[i]));
+            }
+            patterns.add(Pattern.compile(regex.toString()));
         }
     }
 

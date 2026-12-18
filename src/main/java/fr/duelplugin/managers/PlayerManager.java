@@ -31,7 +31,7 @@ public class PlayerManager {
                 plugin.getDataFolder().mkdirs();
                 dataFile.createNewFile();
             } catch (IOException e) {
-                e.printStackTrace();
+                plugin.getLogger().warning("Failed to create players.yml: " + e.getMessage());
             }
         }
         dataConfig = YamlConfiguration.loadConfiguration(dataFile);
@@ -40,12 +40,7 @@ public class PlayerManager {
                 UUID uuid = UUID.fromString(key);
                 DuelPlayer dp = new DuelPlayer(uuid);
 
-                int totalKills = dataConfig.getInt(key + ".kills", 0);
-                int totalDeaths = dataConfig.getInt(key + ".deaths", 0);
-                int winStreak = dataConfig.getInt(key + ".winstreak", 0);
-                int bestWinStreak = dataConfig.getInt(key + ".bestwinstreak", 0);
-
-                // Load per-mode stats
+                // Load per-mode stats first (they also seed the in-memory totals)
                 var modesSection = dataConfig.getConfigurationSection(key + ".modes");
                 if (modesSection != null) {
                     for (String mode : modesSection.getKeys(false)) {
@@ -56,14 +51,20 @@ public class PlayerManager {
                     }
                 }
 
-                // Restore win streaks by simulating wins
-                for (int i = 0; i < bestWinStreak; i++) dp.addWin();
-                // Reset current streak to saved value
-                for (int i = bestWinStreak; i > winStreak && dp.getWinStreak() > 0; i--) dp.resetWinStreak();
+                // Totals always come from the saved totals so per-mode stats
+                // are not counted twice (fall back to the per-mode sum otherwise)
+                dp.setTotals(
+                        dataConfig.getInt(key + ".kills", dp.getTotalKills()),
+                        dataConfig.getInt(key + ".deaths", dp.getTotalDeaths()));
+
+                // Restore win streaks exactly as saved
+                dp.setStreaks(
+                        dataConfig.getInt(key + ".winstreak", 0),
+                        dataConfig.getInt(key + ".bestwinstreak", 0));
 
                 players.put(uuid, dp);
             } catch (Exception e) {
-                plugin.getLogger().warning("Failed to load player data for: " + key);
+                plugin.getLogger().warning("Failed to load player data for: " + key + " (" + e.getMessage() + ")");
             }
         }
     }
@@ -76,11 +77,18 @@ public class PlayerManager {
             dataConfig.set(uuid + ".deaths", dp.getTotalDeaths());
             dataConfig.set(uuid + ".winstreak", dp.getWinStreak());
             dataConfig.set(uuid + ".bestwinstreak", dp.getBestWinStreak());
+
+            // Persist per-mode stats so they survive a restart
+            dataConfig.set(uuid + ".modes", null);
+            dp.getKillsByMode().forEach((mode, kills) ->
+                    dataConfig.set(uuid + ".modes." + mode + ".kills", kills));
+            dp.getDeathsByMode().forEach((mode, deaths) ->
+                    dataConfig.set(uuid + ".modes." + mode + ".deaths", deaths));
         }
         try {
             dataConfig.save(dataFile);
         } catch (IOException e) {
-            e.printStackTrace();
+            plugin.getLogger().warning("Failed to save players.yml: " + e.getMessage());
         }
     }
 

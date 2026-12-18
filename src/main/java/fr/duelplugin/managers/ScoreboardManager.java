@@ -31,14 +31,14 @@ public class ScoreboardManager {
         String date = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
 
         int line = 12;
-        addLine(obj, line--, "");
+        addLine(obj, line--, " ");
         addLine(obj, line--, "§8» " + player.getName());
-        addLine(obj, line--, "");
+        addLine(obj, line--, "  ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_use_queue"));
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_use_duel"));
-        addLine(obj, line--, "");
+        addLine(obj, line--, "   ");
         addLine(obj, line--, "&7" + date);
-        addLine(obj, line--, "");
+        addLine(obj, line--, "    ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_ip"));
 
         player.setScoreboard(board);
@@ -55,15 +55,15 @@ public class ScoreboardManager {
         String date = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
 
         int line = 12;
-        addLine(obj, line--, "");
+        addLine(obj, line--, " ");
         addLine(obj, line--, "§c⚔ " + player.getName());
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_vs") + " §c" + opponent.getName());
-        addLine(obj, line--, "");
+        addLine(obj, line--, "  ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_mode", "%mode%", mode.getDisplayName()));
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_kills", "%count%", String.valueOf(plugin.getPlayerManager().getDuelPlayer(player.getUniqueId()).getTotalKills())));
-        addLine(obj, line--, "");
+        addLine(obj, line--, "   ");
         addLine(obj, line--, "§7" + date);
-        addLine(obj, line--, "");
+        addLine(obj, line--, "    ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_ip"));
 
         player.setScoreboard(board);
@@ -80,15 +80,15 @@ public class ScoreboardManager {
         String date = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
 
         int line = 12;
-        addLine(obj, line--, "");
+        addLine(obj, line--, " ");
         addLine(obj, line--, "§c⚔ " + player.getName());
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_vs") + " §c" + botName);
-        addLine(obj, line--, "");
+        addLine(obj, line--, "  ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_mode", "%mode%", mode.getDisplayName()));
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_kills", "%count%", String.valueOf(plugin.getPlayerManager().getDuelPlayer(player.getUniqueId()).getTotalKills())));
-        addLine(obj, line--, "");
+        addLine(obj, line--, "   ");
         addLine(obj, line--, "§7" + date);
-        addLine(obj, line--, "");
+        addLine(obj, line--, "    ");
         addLine(obj, line--, plugin.getLanguageManager().msgRaw(player, "sb_ip"));
 
         player.setScoreboard(board);

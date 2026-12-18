@@ -21,7 +21,7 @@ public class BugReportCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cPlayers only.");
+            sender.sendMessage(plugin.getLanguageManager().msgRaw(null, "command_only_players"));
             return true;
         }
 
@@ -31,7 +31,7 @@ public class BugReportCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!plugin.getDiscordBotManager().isEnabled()) {
-            player.sendMessage("§cThe Discord bot is not connected.");
+            player.sendMessage(plugin.getLanguageManager().msg(player, "bugreport_discord_offline"));
             return true;
         }
 

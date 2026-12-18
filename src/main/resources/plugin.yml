@@ -90,7 +90,6 @@ permissions:
       duelplugin.admin.setlobby: true
       duelplugin.admin.arena: true
       duelplugin.admin.lobby: true
-      duelplugin.admin.lobby.build: true
       duelplugin.admin.report: true
       duelplugin.admin.ban: true
       duelplugin.admin.kick: true
@@ -111,9 +110,6 @@ permissions:
     default: op
   duelplugin.admin.lobby:
     description: Manage the lobby
-    default: op
-  duelplugin.admin.lobby.build:
-    description: Build mode in the lobby
     default: op
   duelplugin.admin.report:
     description: Manage reports
@@ -142,14 +138,11 @@ permissions:
   duelplugin.admin.rank:
     description: Manage ranks (ADMIN/MANAGER/MODERATOR/VIP)
     default: op
-  duelplugin.play:
-    description: Permission to play
-    default: true
-  duelplugin.vip:
-    description: VIP permission
-    default: op
   duelplugin.acceptduel:
     description: Allow accepting duel requests
+    default: true
+  duelplugin.report.bypass:
+    description: Remove the /report cooldown
     default: op
   duelplugin.bugreport.bypass:
     description: Remove the /bugreport cooldown

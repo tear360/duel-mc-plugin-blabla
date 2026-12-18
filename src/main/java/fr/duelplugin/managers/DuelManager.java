@@ -120,6 +120,10 @@ public class DuelManager {
         return true;
     }
 
+    private Component legacy(String raw) {
+        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(raw);
+    }
+
     /**
      * Aborts a duel whose start failed (teleport refused or player offline):
      * restores inventories, unfreezes everyone, clears the duel state and
@@ -157,9 +161,8 @@ public class DuelManager {
 
     public void startDuel(Player player1, Player player2, DuelGameMode mode, Arena arena) {
         if (arena != null && arena.canInteractBlocks() && !arena.isSnapshotSizeAllowed()) {
-            String msg = "§cThis arena is too large to snapshot. Ask an admin to reduce its bounds.";
-            player1.sendMessage(msg);
-            player2.sendMessage(msg);
+            player1.sendMessage(plugin.getLanguageManager().msg(player1, "arena_too_large"));
+            player2.sendMessage(plugin.getLanguageManager().msg(player2, "arena_too_large"));
             return;
         }
 
@@ -238,7 +241,7 @@ public class DuelManager {
 
     public void startBotDuel(Player player1, UUID botUuid, Arena arena) {
         if (arena != null && arena.canInteractBlocks() && !arena.isSnapshotSizeAllowed()) {
-            player1.sendMessage("§cThis arena is too large to snapshot. Ask an admin to reduce its bounds.");
+            player1.sendMessage(plugin.getLanguageManager().msg(player1, "arena_too_large"));
             return;
         }
 
@@ -301,7 +304,7 @@ public class DuelManager {
             public void run() {
                 if (count > 0) {
                     String msg = plugin.getLanguageManager().msgRaw(player1, "duel_countdown", "%count%", String.valueOf(count));
-                    player1.sendActionBar(Component.text(msg));
+                    player1.sendActionBar(legacy(msg));
                     count--;
                 } else {
                     boolean stillInDuel = activeDuels.containsKey(player1.getUniqueId());
@@ -309,7 +312,7 @@ public class DuelManager {
                     countdownActive.remove(player1.getUniqueId());
 
                     if (stillInDuel) {
-                        player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
+                        player1.sendActionBar(legacy(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
                         player1.sendMessage(plugin.getLanguageManager().msg(player1, "bot_duel_started", "%bot%", plugin.getLanguageManager().msgRaw(player1, "bot_name"), "%mode%", mode.getDisplayName()));
                     }
 
@@ -329,9 +332,8 @@ public class DuelManager {
             @Override
             public void run() {
                 if (count > 0) {
-                    String msg = plugin.getLanguageManager().msgRaw(player1, "duel_countdown", "%count%", String.valueOf(count));
-                    player1.sendActionBar(Component.text(msg));
-                    player2.sendActionBar(Component.text(msg));
+                    player1.sendActionBar(legacy(plugin.getLanguageManager().msgRaw(player1, "duel_countdown", "%count%", String.valueOf(count))));
+                    player2.sendActionBar(legacy(plugin.getLanguageManager().msgRaw(player2, "duel_countdown", "%count%", String.valueOf(count))));
                     count--;
                 } else {
                     boolean stillInDuel = activeDuels.containsKey(player1.getUniqueId())
@@ -342,8 +344,8 @@ public class DuelManager {
                     countdownActive.remove(player2.getUniqueId());
 
                     if (stillInDuel) {
-                        player1.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
-                        player2.sendActionBar(Component.text(plugin.getLanguageManager().msgRaw(player2, "duel_go")));
+                        player1.sendActionBar(legacy(plugin.getLanguageManager().msgRaw(player1, "duel_go")));
+                        player2.sendActionBar(legacy(plugin.getLanguageManager().msgRaw(player2, "duel_go")));
 
                         player1.sendMessage(plugin.getLanguageManager().msg(player1, "duel_started", "%player%", player2.getName(), "%mode%", mode.getDisplayName()));
                         player2.sendMessage(plugin.getLanguageManager().msg(player2, "duel_started", "%player%", player1.getName(), "%mode%", mode.getDisplayName()));
@@ -406,16 +408,20 @@ public class DuelManager {
             Player l = Bukkit.getPlayer(loser);
 
             if (w != null) {
+                String score = wins + " - " + duel.getRoundWins().getOrDefault(loser, 0);
                 w.showTitle(net.kyori.adventure.title.Title.title(
-                        Component.text("Round won!", NamedTextColor.GREEN, TextDecoration.BOLD),
-                        Component.text(wins + " - " + duel.getRoundWins().getOrDefault(loser, 0) + " (Best of " + maxR + ")", NamedTextColor.LIGHT_PURPLE),
+                        legacy(plugin.getLanguageManager().msgRaw(w, "round_won_title")),
+                        legacy(plugin.getLanguageManager().msgRaw(w, "round_score_subtitle",
+                                "%score%", score, "%max%", String.valueOf(maxR))),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofSeconds(2), java.time.Duration.ofSeconds(1))
                 ));
             }
             if (l != null) {
+                String score = duel.getRoundWins().getOrDefault(winner, 0) + " - " + wins;
                 l.showTitle(net.kyori.adventure.title.Title.title(
-                        Component.text("Round perdu!", NamedTextColor.RED, TextDecoration.BOLD),
-                        Component.text(duel.getRoundWins().getOrDefault(winner, 0) + " - " + wins + " (Best of " + maxR + ")", NamedTextColor.LIGHT_PURPLE),
+                        legacy(plugin.getLanguageManager().msgRaw(l, "round_lost_title")),
+                        legacy(plugin.getLanguageManager().msgRaw(l, "round_score_subtitle",
+                                "%score%", score, "%max%", String.valueOf(maxR))),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofSeconds(2), java.time.Duration.ofSeconds(1))
                 ));
             }
@@ -740,7 +746,7 @@ public class DuelManager {
         }
 
         if (arena != null && arena.canInteractBlocks() && !arena.isSnapshotSizeAllowed()) {
-            leader.sendMessage("§cThis arena is too large to snapshot. Ask an admin to reduce its bounds.");
+            leader.sendMessage(plugin.getLanguageManager().msg(leader, "arena_too_large"));
             return;
         }
 
