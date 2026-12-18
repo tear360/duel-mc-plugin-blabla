@@ -203,8 +203,8 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
         }
 
         if (plugin.getPartyManager().kickPlayer(player, target)) {
-            target.sendMessage(lang().msg(target, "party_kick_self"));
-            player.sendMessage(lang().msg(player, "party_kick_target", "%player%", target.getName()));
+            target.sendMessage(lang().msg(target, "party_kicked_self"));
+            player.sendMessage(lang().msg(player, "party_kicked_target", "%player%", target.getName()));
             for (UUID m : party.getMembers()) {
                 if (m.equals(player.getUniqueId()) || m.equals(target.getUniqueId())) continue;
                 Player member = Bukkit.getPlayer(m);

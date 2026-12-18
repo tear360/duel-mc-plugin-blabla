@@ -59,6 +59,8 @@ public class DuelAdminCommand implements CommandExecutor, TabCompleter, Listener
                     player.sendMessage(lang().msg(player, "no_permission"));
                     return true;
                 }
+                plugin.reloadConfig();
+                plugin.getLanguageManager().reload();
                 plugin.getArenaManager().loadArenas();
                 plugin.getLobbyManager().loadLobby();
                 plugin.getChatFilterManager().loadFilter();
