@@ -39,11 +39,12 @@ public class ChatFilterManager {
         for (String word : bannedWords) {
             if (word == null || word.isBlank()) continue;
             String[] parts = word.trim().split("\\s+");
-            StringBuilder regex = new StringBuilder("(?i)");
+            StringBuilder regex = new StringBuilder("(?i)(?<![\\p{L}\\p{N}])");
             for (int i = 0; i < parts.length; i++) {
                 if (i > 0) regex.append("[\\s._\\-*,!?]*");
                 regex.append(Pattern.quote(parts[i]));
             }
+            regex.append("(?![\\p{L}\\p{N}])");
             patterns.add(Pattern.compile(regex.toString()));
         }
     }

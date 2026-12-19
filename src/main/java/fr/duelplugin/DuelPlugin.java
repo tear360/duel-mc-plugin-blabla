@@ -146,6 +146,9 @@ public class DuelPlugin extends JavaPlugin {
 
         updateManager.checkForUpdates();
 
+        // Periodically persist player stats so a crash cannot lose a whole session.
+        getServer().getScheduler().runTaskTimer(this, () -> playerManager.saveData(), 6000L, 6000L);
+
         getLogger().info("§5DuelPlugin §d- enabled!");
     }
 

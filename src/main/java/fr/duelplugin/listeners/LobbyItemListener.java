@@ -261,12 +261,10 @@ public class LobbyItemListener implements Listener {
                         if (target != null) {
                             if (mode.isArenaRestricted() && plugin.getArenaManager().getAvailableArena(mode) == null) {
                                 player.sendMessage(plugin.getLanguageManager().msg(player, "queue_no_arena", "%mode%", mode.getDisplayName()));
-                                player.closeInventory();
                                 return;
                             }
                             if (plugin.getDuelManager().isInDuel(player) || plugin.getDuelManager().isInDuel(target)) {
                                 player.sendMessage(plugin.getLanguageManager().msg(player, "duel_both_in_duel"));
-                                player.closeInventory();
                                 return;
                             }
                             if (plugin.getDuelManager().sendRequest(player, target, mode)) {

@@ -8,8 +8,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.UUID;
-
 public class LeaveCommand implements CommandExecutor {
 
     private final DuelPlugin plugin;
@@ -31,10 +29,9 @@ public class LeaveCommand implements CommandExecutor {
             return true;
         }
 
-        UUID opponent = duel.getOpponent(player.getUniqueId());
-        Player opponentPlayer = Bukkit.getPlayer(opponent);
+        Player opponentPlayer = Bukkit.getPlayer(duel.getOpponent(player.getUniqueId()));
 
-        plugin.getDuelManager().endDuel(player.getUniqueId(), opponent, player.getUniqueId());
+        plugin.getDuelManager().forfeit(player.getUniqueId());
 
         player.sendMessage(plugin.getLanguageManager().msg(player, "duel_leave_success"));
         if (opponentPlayer != null) {
